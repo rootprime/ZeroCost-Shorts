@@ -1,0 +1,79 @@
+name: Manual Safe Short Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Content preset"
+        required: true
+        type: choice
+        options:
+          - psych_tradeoff
+          - school_story
+        default: psych_tradeoff
+      topic:
+        description: "Short topic"
+        required: true
+        type: string
+        default: "How AI agents could change everyday work in 2027"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zero-cost-shorts-manual-test
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      DEAPI_TOKEN: ${{ secrets.DEAPI_TOKEN }}
+      GROQ_MODEL: llama-3.3-70b-versatile
+      DEAPI_MODEL: Flux_2_Klein_4B_BF16
+      DEAPI_IMAGE_WIDTH: "768"
+      DEAPI_IMAGE_HEIGHT: "768"
+      DEAPI_COOLDOWN: "10"
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Check required secrets
+        shell: bash
+        run: |
+          test -n "$GROQ_API_KEY" || { echo "::error::Missing GROQ_API_KEY repository Actions secret"; exit 1; }
+          test -n "$DEAPI_TOKEN" || { echo "::error::Missing DEAPI_TOKEN repository Actions secret"; exit 1; }
+
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate one Short (YouTube upload disabled)
+        env:
+          SELECTED_CHANNEL: ${{ inputs.channel }}
+          SELECTED_TOPIC: ${{ inputs.topic }}
+        run: |
+          python scripts/run_short.py --channel "$SELECTED_CHANNEL" --topic "$SELECTED_TOPIC"
+
+      - name: Upload generated files for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zero-cost-shorts-test-${{ github.run_number }}
+          path: output/runs/
+          if-no-files-found: warn
+          retention-days: 7
