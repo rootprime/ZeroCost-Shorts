@@ -1,6 +1,9 @@
 name: Manual Safe Short Test
 
 on:
+  push:
+    branches:
+      - master
   workflow_dispatch:
     inputs:
       channel:
@@ -64,8 +67,8 @@ jobs:
 
       - name: Generate one Short (YouTube upload disabled)
         env:
-          SELECTED_CHANNEL: ${{ inputs.channel }}
-          SELECTED_TOPIC: ${{ inputs.topic }}
+          SELECTED_CHANNEL: ${{ inputs.channel || 'psych_tradeoff' }}
+          SELECTED_TOPIC: ${{ inputs.topic || 'How AI agents could change everyday work in 2027' }}
         run: |
           python scripts/run_short.py --channel "$SELECTED_CHANNEL" --topic "$SELECTED_TOPIC"
 
