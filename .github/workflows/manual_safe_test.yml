@@ -31,7 +31,7 @@ jobs:
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       DEAPI_TOKEN: ${{ secrets.DEAPI_TOKEN }}
-      GROQ_MODEL: llama-3.3-70b-versatile
+      GROQ_MODEL: openai/gpt-oss-120b
       DEAPI_MODEL: Flux_2_Klein_4B_BF16
       DEAPI_IMAGE_WIDTH: "768"
       DEAPI_IMAGE_HEIGHT: "768"
