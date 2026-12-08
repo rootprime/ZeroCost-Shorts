@@ -3,7 +3,7 @@ name: Manual Safe Short Test
 on:
   push:
     branches:
-      - fix/groq-model-2026-v2
+      - master
   workflow_dispatch:
     inputs:
       channel:
