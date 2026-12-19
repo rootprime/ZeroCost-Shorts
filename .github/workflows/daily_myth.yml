@@ -1,10 +1,6 @@
 name: Daily Hindi Myth Short
 
 on:
-  schedule:
-    # 06:30 IST = 01:00 UTC; 18:30 IST = 13:00 UTC
-    - cron: "0 1 * * *"
-    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       topic:
